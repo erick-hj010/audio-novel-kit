@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>有声小说工作台 · Audio Novel Kit</title>
+<meta name="description" content="选音色、写小说、排制作、收成品——主人指令台与成品库。">
+<style>
+:root{
+  --ink:#14202e; --muted:#5b6b7c; --faint:#8a99aa;
+  --line:rgba(20,48,80,.10); --glass:rgba(255,255,255,.66); --glass2:rgba(255,255,255,.86);
+  --accent:#0a84ff; --accent2:#64d2ff; --mint:#30d158; --amber:#ff9f0a; --rose:#ff6482;
+  --radius:26px; --shadow:0 24px 60px rgba(31,78,140,.13),0 4px 16px rgba(31,78,140,.07);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei",sans-serif;
+  background:
+   radial-gradient(900px 520px at 12% -8%,rgba(100,210,255,.38),transparent 62%),
+   radial-gradient(820px 520px at 92% 4%,rgba(255,182,213,.34),transparent 60%),
+   radial-gradient(760px 620px at 55% 108%,rgba(167,243,208,.42),transparent 62%),
+   linear-gradient(180deg,#fbfdff,#eef6fd 55%,#f7fbff);
+  min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid rgba(10,132,255,.55);outline-offset:3px;border-radius:12px}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 72px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin:10px 0 22px}
+.eyebrow{letter-spacing:.22em;font-size:12px;font-weight:700;color:var(--accent);text-transform:uppercase}
+h1{margin:4px 0 6px;font-size:clamp(34px,5vw,56px);line-height:1.08;letter-spacing:-.02em;font-weight:800}
+h1 .thin{font-weight:300;color:#3d5a76}
+.sub{color:var(--muted);max-width:620px;margin:0}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;background:var(--glass2);
+  border:1px solid var(--line);backdrop-filter:blur(18px);box-shadow:var(--shadow);font-size:14px;font-weight:600}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 5px rgba(48,209,88,.16)}
+nav.tabs{position:sticky;top:14px;z-index:20;display:flex;gap:6px;padding:6px;border-radius:999px;
+  background:rgba(255,255,255,.62);border:1px solid var(--line);backdrop-filter:blur(22px) saturate(1.5);box-shadow:var(--shadow)}
+nav.tabs button{flex:1;border:0;background:transparent;padding:13px 10px;border-radius:999px;font-weight:700;color:var(--muted);
+  min-height:48px;transition:all .25s}
+nav.tabs button[aria-selected="true"]{background:linear-gradient(135deg,#fff,#eaf5ff);color:var(--ink);
+  box-shadow:0 8px 22px rgba(10,132,255,.18),inset 0 1px 0 #fff}
+nav.tabs button small{display:block;font-size:11px;font-weight:600;color:var(--faint);letter-spacing:.08em}
+section.page{display:none;margin-top:26px;animation:rise .45s cubic-bezier(.2,.8,.2,1)}
+section.page.active{display:block}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.grid{display:grid;gap:18px}
+.cols3{grid-template-columns:repeat(3,1fr)} .cols2{grid-template-columns:repeat(2,1fr)}
+@media(max-width:900px){.cols3,.cols2{grid-template-columns:1fr}nav.tabs button small{display:none}}
+.card{background:var(--glass);border:1px solid rgba(255,255,255,.85);border-radius:var(--radius);
+  backdrop-filter:blur(24px) saturate(1.45);box-shadow:var(--shadow);padding:24px}
+.card h2{margin:0 0 6px;font-size:24px;letter-spacing:-.01em}
+.card h3{margin:0 0 8px;font-size:18px}
+.hint{color:var(--muted);font-size:14px;margin:0 0 16px}
+.pool-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.pill{font-size:12px;font-weight:800;letter-spacing:.06em;padding:5px 11px;border-radius:999px;background:#e8f4ff;color:#0066d6}
+.pill.rose{background:#ffeef3;color:#c9184a}.pill.mint{background:#e7f9ee;color:#137333}.pill.amber{background:#fff4e0;color:#9a5b00}
+.voice{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:1px solid var(--line);
+  background:rgba(255,255,255,.72);border-radius:20px;padding:14px 16px;margin:0 0 10px;min-height:64px;transition:all .2s}
+.voice:hover{transform:translateY(-1px);box-shadow:0 12px 26px rgba(31,78,140,.12)}
+.voice[aria-pressed="true"]{border-color:rgba(10,132,255,.65);background:linear-gradient(135deg,#fff,#e9f5ff);
+  box-shadow:0 0 0 3px rgba(10,132,255,.14)}
+.avatar{flex:0 0 44px;width:44px;height:44px;border-radius:16px;display:grid;place-items:center;font-weight:800;color:#fff;
+  background:linear-gradient(135deg,var(--accent),var(--accent2))}
+.avatar.rose{background:linear-gradient(135deg,#ff6482,#ffb3c6)} .avatar.mint{background:linear-gradient(135deg,#30d158,#7ee2a8)}
+.avatar.amber{background:linear-gradient(135deg,#ff9f0a,#ffd60a)} .avatar.violet{background:linear-gradient(135deg,#7d5cff,#bf5af2)}
+.voice b{display:block;line-height:1.3}.voice span{color:var(--muted);font-size:13px}
+.play{margin-left:auto;flex:0 0 42px;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);
+  background:#fff;display:grid;place-items:center;font-size:15px}
+label{display:block;font-weight:700;margin:16px 0 7px}
+input,select,textarea{width:100%;border:1px solid var(--line);background:rgba(255,255,255,.82);border-radius:16px;
+  padding:13px 15px;min-height:48px}
+textarea{min-height:150px;resize:vertical;line-height:1.7}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:700px){.row{grid-template-columns:1fr}}
+.btn{border:0;border-radius:999px;padding:14px 24px;min-height:52px;font-weight:800;
+  background:linear-gradient(135deg,var(--accent),#39b6ff);color:#fff;box-shadow:0 14px 30px rgba(10,132,255,.28);transition:transform .2s}
+.btn:hover{transform:translateY(-1px)}
+.btn.ghost{background:rgba(255,255,255,.85);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.btnrow{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+.stat{display:flex;gap:14px;flex-wrap:wrap;margin-top:16px}
+.stat div{flex:1;min-width:130px;background:rgba(255,255,255,.72);border:1px solid var(--line);border-radius:20px;padding:16px}
+.stat b{font-size:28px;display:block;line-height:1.1}.stat span{color:var(--muted);font-size:13px}
+.progress{height:12px;border-radius:999px;background:rgba(20,48,80,.09);overflow:hidden;margin:10px 0 6px}
+.progress i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--accent),var(--accent2),var(--mint));transition:width .6s}
+.task{display:flex;gap:14px;align-items:center;padding:16px;border:1px solid var(--line);border-radius:20px;background:rgba(255,255,255,.72);margin-bottom:12px}
+.task .meta{color:var(--muted);font-size:13px}
+.empty{border:1.5px dashed rgba(20,48,80,.18);border-radius:20px;padding:34px;text-align:center;color:var(--muted);background:rgba(255,255,255,.45)}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+pre{white-space:pre-wrap;word-break:break-all;background:rgba(20,32,46,.94);color:#dff3ff;border-radius:18px;padding:18px;font-size:13.5px;line-height:1.65}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,80px);background:rgba(20,32,46,.92);color:#fff;
+  padding:13px 22px;border-radius:999px;font-weight:700;transition:transform .35s;z-index:50;box-shadow:var(--shadow)}
+.toast.show{transform:translate(-50%,0)}
+footer{color:var(--faint);font-size:13px;text-align:center;margin-top:42px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <div class="eyebrow">Audio Novel Kit</div>
+    <h1>有声小说<span class="thin">工作台</span></h1>
+    <p class="sub">选音色、写小说、排制作、收成品。指令台与成品库——你下指令、听成品，中间的活交给智能体。</p>
+  </div>
+  <div class="badge"><span class="dot"></span>Fish s3-pro-free · 免费至 2026-12-31</div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="工作台四页">
+  <button role="tab" aria-selected="true" data-page="voices">选音色<small>VOICES</small></button>
+  <button role="tab" aria-selected="false" data-page="writer">小说生成器<small>WRITER</small></button>
+  <button role="tab" aria-selected="false" data-page="studio">制作<small>STUDIO</small></button>
+  <button role="tab" aria-selected="false" data-page="library">成品<small>LIBRARY</small></button>
+</nav>
+
+<!-- 1 选音色 -->
+<section class="page active" id="page-voices">
+  <div class="card" style="margin-bottom:18px">
+    <h2>音色池，严格分开</h2>
+    <p class="hint">旁白、男主、女主、配角四个池子互不串用。点卡片选定，点播放键用浏览器语音试听语速与音高感觉（正式音色以 Fish 音色库为准，把选中的 reference_id 填到下方）。</p>
+    <div class="stat">
+      <div><b id="sel-narrator">未选</b><span>旁白</span></div>
+      <div><b id="sel-hero">未选</b><span>男主</span></div>
+      <div><b id="sel-heroine">未选</b><span>女主</span></div>
+      <div><b id="sel-support">未选</b><span>配角</span></div>
+    </div>
+  </div>
+  <div class="grid cols2" id="pools"></div>
+  <div class="card" style="margin-top:18px">
+    <h3>绑定 Fish 音色</h3>
+    <p class="hint">去 fish.audio 音色库挑好音色后，把它的 reference_id 分别填进来，生成器会自动带进合成命令。只存在你自己的浏览器里。</p>
+    <div class="row">
+      <div><label for="id-narrator">旁白 reference_id</label><input id="id-narrator" placeholder="粘贴 Fish 音色 ID"></div>
+      <div><label for="id-hero">男主 reference_id</label><input id="id-hero" placeholder="粘贴 Fish 音色 ID"></div>
+      <div><label for="id-heroine">女主 reference_id</label><input id="id-heroine" placeholder="粘贴 Fish 音色 ID"></div>
+      <div><label for="id-support">配角 reference_id</label><input id="id-support" placeholder="粘贴 Fish 音色 ID"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 生成器 -->
+<section class="page" id="page-writer">
+  <div class="grid cols2">
+    <div class="card">
+      <h2>下指令</h2>
+      <p class="hint">填四格，生成一段可直接发给你的 Muse / 智能体的指令。只写虚构成年角色。</p>
+      <label for="w-title">集名</label><input id="w-title" value="雨夜未归人 · 第一集">
+      <label for="w-genre">题材</label><input id="w-genre" value="都市重逢，暧昧拉扯">
+      <div class="row">
+        <div><label for="w-minutes">时长（分钟）</label>
+          <select id="w-minutes"><option>3</option><option selected>5</option><option>8</option><option>12</option></select></div>
+        <div><label for="w-tone">尺度</label>
+          <select id="w-tone"><option>暧昧级</option><option>升温级</option><option>深水级（虚构成年）</option></select></div>
+      </div>
+      <label for="w-note">人物与要求</label>
+      <textarea id="w-note" style="min-height:96px">女主三十岁，克制嘴硬；男主沉稳，话少。钩子开场，情绪曲线走完整条，事后留余韵。</textarea>
+      <div class="btnrow">
+        <button class="btn" id="gen-order">生成指令</button>
+        <button class="btn ghost" id="copy-order">复制指令</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>指令预览</h2>
+      <p class="hint">音色选择会自动带进来。复制后发给智能体，它照仓库 SKILL.md 写文、标标签、合成。</p>
+      <pre id="order-out">点「生成指令」后这里出现可复制的指令。</pre>
+      <div class="stat">
+        <div><b id="est-chars">—</b><span>预计字数</span></div>
+        <div><b id="est-segs">—</b><span>预计合成段数</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 制作 -->
+<section class="page" id="page-studio">
+  <div class="grid cols2">
+    <div class="card">
+      <h2>台词稿 → 合成命令</h2>
+      <p class="hint">粘贴带情绪标签的台词稿，自动算字数、段数与预计时长，并生成本地合成命令。API key 只放你自己机器的环境变量，不进网页。</p>
+      <label for="script">台词稿</label>
+      <textarea id="script">[softly] 雨下了一整夜，她站在玄关，手里还攥着那把没还回去的伞。
+[whispering] 你今晚……还要走吗？
+[pause] 他没有回答，只是把门轻轻带上。</textarea>
+      <div class="stat">
+        <div><b id="s-chars">0</b><span>字数</span></div>
+        <div><b id="s-segs">0</b><span>切段（800 字/段）</span></div>
+        <div><b id="s-mins">0</b><span>预计分钟</span></div>
+      </div>
+      <div class="btnrow">
+        <button class="btn" id="dl-script">下载台词稿 .txt</button>
+        <button class="btn ghost" id="add-task">加入制作队列</button>
+      </div>
+      <label>本地合成命令</label>
+      <pre id="cmd-out"></pre>
+    </div>
+    <div class="card">
+      <h2>制作队列</h2>
+      <p class="hint">队列保存在本机浏览器。状态由你推进：排队 → 合成中 → 已完成，完成的自动进成品库。</p>
+      <div id="tasks"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 成品 -->
+<section class="page" id="page-library">
+  <div class="card">
+    <h2>成品库</h2>
+    <p class="hint">制作队列里标记完成的集数会出现在这里。MP3 文件在你自己机器上，点「登记文件」把文件名记进库，方便回看哪集做过。</p>
+    <div id="products"></div>
+    <div class="row" style="margin-top:16px">
+      <div><label for="p-name">成品名</label><input id="p-name" placeholder="雨夜未归人 · 第一集"></div>
+      <div><label for="p-file">MP3 文件名</label><input id="p-file" placeholder="episode-01.mp3"></div>
+    </div>
+    <div class="btnrow"><button class="btn" id="add-product">登记成品</button></div>
+  </div>
+</section>
+
+<footer>Audio Novel Kit · MIT · 只写虚构成年角色 · key 只放你自己的环境变量</footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const POOLS=[
+ {key:"narrator",title:"旁白",pill:"专业小说旁白",cls:"",voices:[
+   ["沉稳男声","中年 · 叙事感强 · 语速稳",.92,.82],["磁性男声","青年 · 低沉 · 代入感",.95,.95],["清朗男声","青年 · 明亮 · 节奏快",1.02,1.05],
+   ["温润女声","成熟 · 柔和 · 故事感",.94,1.02],["知性女声","中年 · 克制 · 高级感",.92,.95],["清甜女声","青年 · 轻盈 · 亲和",1.0,1.15]]},
+ {key:"hero",title:"男主",pill:"六种男声",cls:"mint",voices:[
+   ["少年音","18-22 · 清亮冲动",1.05,1.18],["青年音","25-30 · 干净利落",1.0,1.02],["成熟音","32-40 · 沉稳压迫感",.94,.88],
+   ["低音炮","低沉 · 气声多",.9,.78],["温柔音","柔和 · 哄人感",.93,.98],["冷峻音","克制 · 距离感",.92,.85]]},
+ {key:"heroine",title:"女主",pill:"六种女声",cls:"rose",voices:[
+   ["少女音","18-22 · 轻软",1.04,1.28],["青年音","25-30 · 自然真实",1.0,1.12],["御姐音","30+ · 慵懒掌控感",.94,1.0],
+   ["温柔音","柔软 · 依恋感",.92,1.08],["清冷音","疏离 · 克制",.94,1.05],["娇憨音","软糯 · 撒娇感",.98,1.22]]},
+ {key:"support",title:"配角",pill:"男 / 女各六种",cls:"amber",voices:[
+   ["男青年","配角 · 男",1.0,1.05],["男中年","配角 · 男",.95,.9],["男老年","配角 · 男 · 苍老",.86,.8],
+   ["女青年","配角 · 女",1.0,1.14],["女中年","配角 · 女",.94,1.0],["女老年","配角 · 女 · 慈祥",.88,.92]]},
+];
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const store={get(k,d){try{return JSON.parse(localStorage.getItem("ank-"+k))??d}catch{return d}},
+             set(k,v){localStorage.setItem("ank-"+k,JSON.stringify(v))}};
+let selected=store.get("selected",{}), tasks=store.get("tasks",[]), products=store.get("products",[]);
+function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2200)}
+/* tabs */
+$$("nav.tabs button").forEach(b=>b.onclick=()=>{
+  $$("nav.tabs button").forEach(x=>x.setAttribute("aria-selected",x===b));
+  $$("section.page").forEach(p=>p.classList.toggle("active",p.id==="page-"+b.dataset.page));
+  window.scrollTo({top:0,behavior:"smooth"});
+});
+/* voices */
+const poolsEl=$("#pools");
+POOLS.forEach(pool=>{
+  const card=document.createElement("div");card.className="card";
+  card.innerHTML=`<div class="pool-head"><h3>${pool.title}池</h3><span class="pill ${pool.cls}">${pool.pill}</span></div>`;
+  pool.voices.forEach(([name,desc,rate,pitch])=>{
+    const btn=document.createElement("button");btn.className="voice";
+    btn.setAttribute("aria-pressed",selected[pool.key]===name);
+    btn.innerHTML=`<span class="avatar ${pool.cls}">${name[0]}</span><span><b>${name}</b><span>${desc}</span></span>
+      <span class="play" title="试听">▶</span>`;
+    btn.onclick=e=>{
+      if(e.target.classList.contains("play")){preview(name,rate,pitch);return}
+      selected[pool.key]=name;store.set("selected",selected);renderSelected();
+      card.querySelectorAll(".voice").forEach(v=>v.setAttribute("aria-pressed",v===btn));
+      toast(pool.title+"已选："+name);
+    };
+    card.appendChild(btn);
+  });
+  poolsEl.appendChild(card);
+});
+function renderSelected(){POOLS.forEach(p=>$("#sel-"+p.key).textContent=selected[p.key]||"未选")}
+renderSelected();
+function preview(name,rate,pitch){
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance("雨下了一整夜，她站在玄关，轻声问，你今晚还要走吗？");
+  u.lang="zh-CN";u.rate=rate;u.pitch=pitch;speechSynthesis.speak(u);toast("试听："+name+"（浏览器语音）");
+}
+["narrator","hero","heroine","support"].forEach(k=>{
+  const el=$("#id-"+k);el.value=store.get("fid-"+k,"");
+  el.oninput=()=>{store.set("fid-"+k,el.value.trim());renderCmd()};
+});
+/* writer */
+function genOrder(){
+  const mins=+$("#w-minutes").value, chars=mins*300;
+  const v=POOLS.map(p=>`${p.title}用「${selected[p.key]||"未选"}」`).join("，");
+  const ids=["narrator","hero","heroine","support"].map(k=>store.get("fid-"+k,"")).filter(Boolean);
+  $("#order-out").textContent=
+`照 audio-novel-kit 仓库的 SKILL.md，给我产出一集有声小说。
+
+集名：${$("#w-title").value}
+题材：${$("#w-genre").value}
+时长：约 ${mins} 分钟，台词稿约 ${chars} 字
+尺度：${$("#w-tone").value}，只写虚构成年角色
+人物与要求：${$("#w-note").value}
+音色：${v}，四个池子不许串用${ids.length?"；Fish reference_id 已在工作台绑定，合成时带上":""}
+
+要求：钩子开场，情绪曲线走完整条，台词带 Fish 情绪标签，合成 MP3 后直接发我听，并报时长与文件大小。`;
+  $("#est-chars").textContent=chars;$("#est-segs").textContent=Math.ceil(chars/800);
+}
+$("#gen-order").onclick=genOrder;
+$("#copy-order").onclick=async()=>{genOrder();await navigator.clipboard.writeText($("#order-out").textContent);toast("指令已复制")};
+/* studio */
+function scriptStats(){
+  const t=$("#script").value.trim(),n=t.length;
+  $("#s-chars").textContent=n;$("#s-segs").textContent=Math.max(0,Math.ceil(n/800));
+  $("#s-mins").textContent=(n/300).toFixed(1);renderCmd();
+}
+function renderCmd(){
+  const id=store.get("fid-heroine","")||store.get("fid-narrator","");
+  $("#cmd-out").textContent=
+`export FISH_API_KEY=你的key
+python3 scripts/synthesize.py 台词稿.txt -o episode.mp3${id?" --voice "+id:""}`;
+}
+$("#script").oninput=scriptStats;scriptStats();
+$("#dl-script").onclick=()=>{
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([$("#script").value],{type:"text/plain;charset=utf-8"}));
+  a.download="台词稿.txt";a.click();toast("台词稿已下载");
+};
+$("#add-task").onclick=()=>{
+  tasks.unshift({name:$("#w-title").value||"未命名集",chars:$("#script").value.trim().length,status:"排队",at:new Date().toLocaleString("zh-CN")});
+  store.set("tasks",tasks);renderTasks();toast("已加入制作队列");
+};
+function renderTasks(){
+  const el=$("#tasks");
+  if(!tasks.length){el.innerHTML='<div class="empty">队列是空的。<br>在左边粘好台词稿，点「加入制作队列」。</div>';return}
+  el.innerHTML="";
+  tasks.forEach((t,i)=>{
+    const pct=t.status==="已完成"?100:t.status==="合成中"?55:12;
+    const d=document.createElement("div");d.className="task";
+    d.innerHTML=`<div style="flex:1"><b>${t.name}</b><div class="meta">${t.chars} 字 · ${t.at}</div>
+      <div class="progress"><i style="width:${pct}%"></i></div><span class="meta">${t.status}</span></div>`;
+    const b=document.createElement("button");b.className="btn ghost";b.style.minHeight="48px";
+    b.textContent=t.status==="排队"?"开始合成":t.status==="合成中"?"标记完成":"已入库";
+    b.disabled=t.status==="已完成";
+    b.onclick=()=>{
+      t.status=t.status==="排队"?"合成中":"已完成";store.set("tasks",tasks);renderTasks();
+      if(t.status==="已完成"){products.unshift({name:t.name,file:"episode.mp3",at:new Date().toLocaleString("zh-CN")});
+        store.set("products",products);renderProducts();toast("已进成品库")}
+    };
+    d.appendChild(b);el.appendChild(d);
+  });
+}
+renderTasks();
+/* library */
+function renderProducts(){
+  const el=$("#products");
+  if(!products.length){el.innerHTML='<div class="empty">还没有成品。<br>制作队列里完成一集，或在下面手动登记。</div>';return}
+  el.innerHTML=products.map(p=>`<div class="task"><span class="avatar mint">♪</span>
+    <div style="flex:1"><b>${p.name}</b><div class="meta">${p.file} · ${p.at}</div></div>
+    <span class="pill mint">已完成</span></div>`).join("");
+}
+renderProducts();
+$("#add-product").onclick=()=>{
+  const name=$("#p-name").value.trim(),file=$("#p-file").value.trim();
+  if(!name||!file){toast("成品名和文件名都要填");return}
+  products.unshift({name,file,at:new Date().toLocaleString("zh-CN")});
+  store.set("products",products);renderProducts();toast("成品已登记");
+};
+genOrder();
+</script>
+</body>
+</html>
