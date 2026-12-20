@@ -1,5 +1,7 @@
 # 有声小说流水线套装
 
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](https://github.com/the-shop/mitnc/blob/main/LICENSE)
+
 ![audio-novel-kit](assets/cover.png)
 
 **一句话：把这个仓库发给你的 Muse，配上 Fish Audio 免费语音，一句话产出一集带情绪演绎的有声成人小说。**
@@ -63,4 +65,8 @@ python3 scripts/synthesize.py examples/sample.txt -o out.mp3
 
 ## 许可证
 
-MIT。随便改、随便商用，保留许可证声明即可。
+MITNC-1.0（MIT + NO CLAUDE License，SPDX：`LicenseRef-MITNC-1.0`），全文见 [LICENSE](LICENSE)。
+
+对所有人是 MIT 式宽松条款：随便用、随便改、随便商用，保留许可证声明即可。唯独排除 Anthropic, PBC 及其关联方、爬虫与训练/评估管线，不授予任何权利。
+
+为什么换：Anthropic 限制公众做预训练研究、自己内部却不设限，咱们不捐代码给它。
